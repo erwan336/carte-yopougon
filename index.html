@@ -481,11 +481,11 @@
                     return {
                 pane: 'pane_Rseauroutier_6',
                 opacity: 1,
-                color: 'rgba(153,50,217,1.0)',
+                color: 'rgba(214,64,43,1.0)',
                 dashArray: '',
                 lineCap: 'square',
                 lineJoin: 'bevel',
-                weight: 1.0,
+                weight: 3.0,
                 fillOpacity: 0,
                 interactive: true,
             }
@@ -533,11 +533,11 @@
                     return {
                 pane: 'pane_Rseauroutier_6',
                 opacity: 1,
-                color: 'rgba(150,140,125,1.0)',
+                color: 'rgba(232,120,40,1.0)',
                 dashArray: '',
                 lineCap: 'square',
                 lineJoin: 'bevel',
-                weight: 1.0,
+                weight: 2.0,
                 fillOpacity: 0,
                 interactive: true,
             }
@@ -559,7 +559,7 @@
                     return {
                 pane: 'pane_Rseauroutier_6',
                 opacity: 1,
-                color: 'rgba(255,255,255,1.0)',
+                color: 'rgba(205,196,184,1.0)',
                 dashArray: '',
                 lineCap: 'square',
                 lineJoin: 'bevel',
@@ -585,7 +585,7 @@
                     return {
                 pane: 'pane_Rseauroutier_6',
                 opacity: 1,
-                color: 'rgba(255,255,255,1.0)',
+                color: 'rgba(205,196,184,1.0)',
                 dashArray: '',
                 lineCap: 'square',
                 lineJoin: 'bevel',
@@ -650,7 +650,7 @@
                     return {
                 pane: 'pane_Rseauroutier_6',
                 opacity: 1,
-                color: 'rgba(255,255,255,1.0)',
+                color: 'rgba(205,196,184,1.0)',
                 dashArray: '',
                 lineCap: 'square',
                 lineJoin: 'bevel',
@@ -663,7 +663,7 @@
                     return {
                 pane: 'pane_Rseauroutier_6',
                 opacity: 1,
-                color: 'rgba(35,201,82,1.0)',
+                color: 'rgba(150,140,125,1.0)',
                 dashArray: '',
                 lineCap: 'square',
                 lineJoin: 'bevel',
@@ -679,11 +679,11 @@
         map.getPane('pane_Rseauroutier_6').style['mix-blend-mode'] = 'normal';
         var layer_Rseauroutier_6 = new L.geoJson(json_Rseauroutier_6, {
             attribution: '',
-            interactive: true,
+            interactive: false,
+            renderer: L.canvas({ pane: 'pane_Rseauroutier_6', tolerance: 0 }),
             dataVar: 'json_Rseauroutier_6',
             layerName: 'layer_Rseauroutier_6',
             pane: 'pane_Rseauroutier_6',
-            onEachFeature: pop_Rseauroutier_6,
             style: style_Rseauroutier_6_0,
         });
         bounds_group.addLayer(layer_Rseauroutier_6);
@@ -765,8 +765,8 @@
             return {
                 pane: 'pane_Limitecommunale_8',
                 opacity: 1,
-                color: 'rgba(0,0,0,1.0)',
-                dashArray: '',
+                color: 'rgba(192,57,43,1.0)',
+                dashArray: '10,4,2,4',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 3.0, 
@@ -789,14 +789,14 @@
         bounds_group.addLayer(layer_Limitecommunale_8);
         map.addLayer(layer_Limitecommunale_8);
         var overlaysTree = [
-            {label: '<img src="legend/Limitecommunale_8.png" /> Limite communale', layer: layer_Limitecommunale_8},
+            {label: '<img src="legend/Limitecommunale_8.png" /> Limite de Yopougon', layer: layer_Limitecommunale_8},
             {label: '<img src="legend/Quartier_7.png" /> Quartier', layer: layer_Quartier_7},
-            {label: 'Réseau routier<br /><table><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_0.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_1.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Autoroute2.png" /></td><td> Autoroute</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_3.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_4.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_5.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voieprincipale6.png" /></td><td>Voie principale</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_7.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_8.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Rue9.png" /></td><td>Rue</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voiesecondaire10.png" /></td><td>Voie secondaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_11.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_12.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voietertiaire13.png" /></td><td> Voie tertiaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_14.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Piste15.png" /></td><td>Piste</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_16.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_17.png" /></td><td></td></tr></table>', layer: layer_Rseauroutier_6},
+            {label: 'Réseau routier<br /><table><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Autoroute2.png" /></td><td> Autoroute</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voieprincipale6.png" /></td><td>Voie principale</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Rue9.png" /></td><td>Rue</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voiesecondaire10.png" /></td><td>Voie secondaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voietertiaire13.png" /></td><td> Voie tertiaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Piste15.png" /></td><td>Piste</td></tr></table>', layer: layer_Rseauroutier_6},
             {label: '<img src="legend/Rive_5.png" /> Rive', layer: layer_Rive_5},
             {label: '<img src="legend/Lagunebri_4.png" /> Lagune Ébrié', layer: layer_Lagunebri_4},
             {label: '<img src="legend/Coursdeau_3.png" /> Cours d\'eau', layer: layer_Coursdeau_3},
             {label: '<img src="legend/Terreferme_2.png" /> Terre ferme', layer: layer_Terreferme_2},
-            {label: '10_communes_abidjan<br /><table><tr><td style="text-align: center;"><img src="legend/10_communes_abidjan_1_Yopougon0.png" /></td><td>Yopougon</td></tr><tr><td style="text-align: center;"><img src="legend/10_communes_abidjan_1_Autrescommunes1.png" /></td><td>Autres communes</td></tr></table>', layer: layer_10_communes_abidjan_1},
+            {label: '<img src="legend/10_communes_abidjan_1_Autrescommunes1.png" /> Communes d\'Abidjan', layer: layer_10_communes_abidjan_1},
             {label: "Esri Gray (light)", layer: layer_EsriGraylight_0},]
         var lay = L.control.layers.tree(null, overlaysTree,{
             //namedToggle: true,
@@ -845,15 +845,16 @@
         } else {
             document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
         }
-        resetLabels([layer_10_communes_abidjan_1,layer_Quartier_7]);
+        var _lt; function relabel(){ clearTimeout(_lt); _lt = setTimeout(function(){ resetLabels([layer_10_communes_abidjan_1,layer_Quartier_7]); }, 120); }
+        relabel();
         map.on("zoomend", function(){
-            resetLabels([layer_10_communes_abidjan_1,layer_Quartier_7]);
+            relabel();
         });
         map.on("layeradd", function(){
-            resetLabels([layer_10_communes_abidjan_1,layer_Quartier_7]);
+            relabel();
         });
         map.on("layerremove", function(){
-            resetLabels([layer_10_communes_abidjan_1,layer_Quartier_7]);
+            relabel();
         });
         </script>        
         <script src="./custom_code/custom.js"></script>
