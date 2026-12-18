@@ -408,6 +408,14 @@
         });
         bounds_group.addLayer(layer_Rive_5);
         map.addLayer(layer_Rive_5);
+        map.createPane('pane_Bati');
+        map.getPane('pane_Bati').style.zIndex = 405;
+        var layer_Bati = L.tileLayer('tuiles/bati/{z}/{x}/{y}.png', {
+            pane: 'pane_Bati', minZoom: 14, maxNativeZoom: 16, maxZoom: 18, opacity: 0.9,
+            bounds: [[5.22, -4.16], [5.42, -4.0]], errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',
+            attribution: 'Bâti © OpenStreetMap'
+        });
+        map.addLayer(layer_Bati);
         function pop_Rseauroutier_6(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
@@ -792,6 +800,7 @@
             {label: '<img src="legend/Limitecommunale_8.png" /> Limite de Yopougon', layer: layer_Limitecommunale_8},
             {label: '<img src="legend/Quartier_7.png" /> Quartier', layer: layer_Quartier_7},
             {label: 'Réseau routier<br /><table><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Autoroute2.png" /></td><td> Autoroute</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voieprincipale6.png" /></td><td>Voie principale</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Rue9.png" /></td><td>Rue</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voiesecondaire10.png" /></td><td>Voie secondaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voietertiaire13.png" /></td><td> Voie tertiaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Piste15.png" /></td><td>Piste</td></tr></table>', layer: layer_Rseauroutier_6},
+            {label: '<img src="legend/Bati.png" /> Bâti (visible en zoomant)', layer: layer_Bati},
             {label: '<img src="legend/Rive_5.png" /> Rive', layer: layer_Rive_5},
             {label: '<img src="legend/Lagunebri_4.png" /> Lagune Ébrié', layer: layer_Lagunebri_4},
             {label: '<img src="legend/Coursdeau_3.png" /> Cours d\'eau', layer: layer_Coursdeau_3},
