@@ -51,6 +51,8 @@
         <script src="data/Rseauroutier_6.js"></script>
         <script src="data/Quartier_7.js"></script>
         <script src="data/Limitecommunale_8.js"></script>
+        <script src="data/Transport.js"></script>
+        <script src="data/Lieux.js"></script>
         <script>
         var map = L.map('map', {
             zoomControl:false, maxZoom:18, minZoom:10
@@ -413,7 +415,7 @@
         var layer_Bati = L.tileLayer('tuiles/bati/{z}/{x}/{y}.png', {
             pane: 'pane_Bati', minZoom: 14, maxNativeZoom: 16, maxZoom: 18, opacity: 0.9,
             bounds: [[5.22, -4.16], [5.42, -4.0]], errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',
-            attribution: 'Bâti © OpenStreetMap'
+            attribution: 'Bâti et lieux © OpenStreetMap · Lignes : data.gouv.ci (Licence Ouverte)'
         });
         map.addLayer(layer_Bati);
         function pop_Rseauroutier_6(feature, layer) {
@@ -796,9 +798,51 @@
         });
         bounds_group.addLayer(layer_Limitecommunale_8);
         map.addLayer(layer_Limitecommunale_8);
+
+        // --- Transport : woro-woro et gbaka de Yopougon (data.gouv.ci) ---
+        map.createPane('pane_Transport'); map.getPane('pane_Transport').style.zIndex = 407;
+        function mkTransport(type, col, dash) {
+            return L.geoJson(json_Transport, {
+                pane: 'pane_Transport', filter: function (f) { return f.properties.t === type; },
+                style: function () { return { color: col, weight: 3, opacity: 0.8, dashArray: dash, lineCap: 'round' }; },
+                onEachFeature: function (f, l) {
+                    l.bindPopup('<b>' + (type === 'woro' ? 'Woro-woro' : 'Gbaka') + '</b><br>' + f.properties.n);
+                    l.on('mouseover', function () { l.setStyle({ weight: 6, opacity: 1 }); l.bringToFront(); });
+                    l.on('mouseout', function () { l.setStyle({ weight: 3, opacity: 0.8 }); });
+                }
+            });
+        }
+        var layer_Woro = mkTransport('woro', '#7D3C98', '8,5');
+        var layer_Gbaka = mkTransport('gbaka', '#0E6655', null);
+        map.addLayer(layer_Woro); map.addLayer(layer_Gbaka);
+        // --- Lieux : écoles, santé, pharmacies... (visibles à partir du zoom 14) ---
+        map.createPane('pane_Lieux'); map.getPane('pane_Lieux').style.zIndex = 409;
+        var lieuxCanvas = L.canvas({ pane: 'pane_Lieux' });
+        var SING = {ecole:'École', univ:'Université / grande école', sante:'Santé', pharmacie:'Pharmacie', marche:'Marché', gare:'Gare routière', port:'Gare lagunaire', banque:'Banque'};
+        var LCAT = [["ecole", "Écoles", "#2E86C1"], ["univ", "Universités, grandes écoles", "#1A3A6B"], ["sante", "Santé (hôpitaux, cliniques)", "#D81B60"], ["pharmacie", "Pharmacies", "#1E9E50"], ["marche", "Marchés", "#A04000"], ["gare", "Gares routières", "#34495E"], ["port", "Gares lagunaires", "#17A589"], ["banque", "Banques", "#7F8C8D"]], lieuxLayers = {};
+        LCAT.forEach(function (c) {
+            lieuxLayers[c[0]] = L.geoJson(json_Lieux, {
+                filter: function (f) { return f.properties.c === c[0]; },
+                pointToLayer: function (f, ll) { return L.circleMarker(ll, { renderer: lieuxCanvas, radius: c[0] === 'univ' ? 7 : 5, color: '#ffffff', weight: 1.5, fillColor: c[2], fillOpacity: 1 }); },
+                onEachFeature: function (f, l) { l.bindPopup('<b>' + SING[c[0]] + '</b><br>' + (f.properties.n || '')); }
+            });
+            if (c[0] !== 'banque') map.addLayer(lieuxLayers[c[0]]);
+        });
+        function lieuxZoom() { map.getPane('pane_Lieux').style.display = map.getZoom() >= 14 ? '' : 'none'; }
+        map.on('zoomend', lieuxZoom); lieuxZoom();
         var overlaysTree = [
             {label: '<img src="legend/Limitecommunale_8.png" /> Limite de Yopougon', layer: layer_Limitecommunale_8},
             {label: '<img src="legend/Quartier_7.png" /> Quartier', layer: layer_Quartier_7},
+            {label: '<img src="legend/lieu_ecole.png" /> Écoles', layer: lieuxLayers['ecole']},
+            {label: '<img src="legend/lieu_univ.png" /> Universités, grandes écoles', layer: lieuxLayers['univ']},
+            {label: '<img src="legend/lieu_sante.png" /> Santé (hôpitaux, cliniques)', layer: lieuxLayers['sante']},
+            {label: '<img src="legend/lieu_pharmacie.png" /> Pharmacies', layer: lieuxLayers['pharmacie']},
+            {label: '<img src="legend/lieu_marche.png" /> Marchés', layer: lieuxLayers['marche']},
+            {label: '<img src="legend/lieu_gare.png" /> Gares routières', layer: lieuxLayers['gare']},
+            {label: '<img src="legend/lieu_port.png" /> Gares lagunaires', layer: lieuxLayers['port']},
+            {label: '<img src="legend/lieu_banque.png" /> Banques', layer: lieuxLayers['banque']},
+            {label: '<img src="legend/woro.png" /> Lignes de woro-woro (taxi communal)', layer: layer_Woro},
+            {label: '<img src="legend/gbaka.png" /> Lignes de gbaka', layer: layer_Gbaka},
             {label: 'Réseau routier<br /><table><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Autoroute2.png" /></td><td> Autoroute</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voieprincipale6.png" /></td><td>Voie principale</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Rue9.png" /></td><td>Rue</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voiesecondaire10.png" /></td><td>Voie secondaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voietertiaire13.png" /></td><td> Voie tertiaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Piste15.png" /></td><td>Piste</td></tr></table>', layer: layer_Rseauroutier_6},
             {label: '<img src="legend/Bati.png" /> Bâti (visible en zoomant)', layer: layer_Bati},
             {label: '<img src="legend/Rive_5.png" /> Rive', layer: layer_Rive_5},
