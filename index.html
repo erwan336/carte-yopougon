@@ -24,7 +24,7 @@
         }
         </style>
         <title></title>
-    <style>.lieu-ic{background:none;border:0}.lieu-ic svg{display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}.lieu-leg svg{vertical-align:-3px}</style>
+    <style>.lieu-ic{background:none;border:0}.lieu-ic svg{display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}.lieu-leg svg{vertical-align:-3px}.bus-num{display:inline-block;min-width:22px;padding:0 3px;border-radius:3px;color:#fff;font-size:10px;font-weight:bold;text-align:center}.arret-leg{display:inline-block;width:8px;height:8px;border:2px solid #1f3b63;border-radius:50%;background:#fff;vertical-align:-1px}.leaflet-control-layers-expanded{max-height:calc(100vh - 110px);overflow-y:auto}.lay-fermer{display:block;margin:0 0 6px;padding:7px;text-align:center;background:#373737;color:#fff!important;border-radius:4px;font-weight:bold;text-decoration:none}</style>
 </head>
     <body>
         <div id="map">
@@ -53,6 +53,7 @@
         <script src="data/Quartier_7.js"></script>
         <script src="data/Limitecommunale_8.js"></script>
         <script src="data/Transport.js"></script>
+        <script src="data/Bus.js"></script>
         <script src="data/Lieux.js"></script>
         <script>
         var map = L.map('map', {
@@ -815,6 +816,26 @@
         }
         var layer_Woro = mkTransport('woro', '#7D3C98', '8,5');
         var layer_Gbaka = mkTransport('gbaka', '#0E6655', null);
+        // Bus SOTRA : une couche par ligne, arrêts à part
+        var BUSCOL = ['#1f5fa8','#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#b7950b','#1a8f3c','#a93266','#2874a6','#6e2c00','#117a65'];
+        var busNodes = [];
+        json_Bus.features.forEach(function (f, i) {
+            var col = BUSCOL[i % BUSCOL.length];
+            var lyr = L.geoJson(f, {
+                pane: 'pane_Transport',
+                style: { color: col, weight: 3.5, opacity: 0.9 },
+                onEachFeature: function (ft, l) {
+                    l.bindPopup('<b>Bus ' + ft.properties.r + '</b><br>' + ft.properties.n);
+                    l.on('mouseover', function () { l.setStyle({ weight: 6 }); });
+                    l.on('mouseout', function () { l.setStyle({ weight: 3.5 }); });
+                }
+            });
+            busNodes.push({ label: '<span class="bus-num" style="background:' + col + '">' + f.properties.r + '</span> ' + f.properties.n, layer: lyr });
+        });
+        var layer_Arrets = L.geoJson(json_Arrets, {
+            pointToLayer: function (f, ll) { return L.circleMarker(ll, { pane: 'pane_Lieux', radius: 4.5, color: '#1f3b63', weight: 2, fillColor: '#fff', fillOpacity: 1 }); },
+            onEachFeature: function (f, l) { l.bindPopup('<b>Arrêt de bus</b><br>' + f.properties.n + '<br><small>Lignes : ' + f.properties.l + '</small>'); }
+        });
         // --- Lieux : écoles, santé, pharmacies... (visibles à partir du zoom 14) ---
         map.createPane('pane_Lieux'); map.getPane('pane_Lieux').style.zIndex = 409;
         var SING = {ecole:'École', univ:'Université / grande école', sante:'Santé', pharmacie:'Pharmacie', marche:'Marché', gare:'Gare routière', port:'Débarcadère', banque:'Banque'};
@@ -830,10 +851,11 @@
         function lieuxZoom() { map.getPane('pane_Lieux').style.display = map.getZoom() >= 14 ? '' : 'none'; }
         map.on('zoomend', lieuxZoom); lieuxZoom();
         // une catégorie cochée de loin : on rapproche la carte pour la voir
-        map.on('overlayadd', function (e) { for (var k in lieuxLayers) if (lieuxLayers[k] === e.layer && map.getZoom() < 14) map.setZoom(14); });
+        map.on('overlayadd', function (e) { var p = e.layer === layer_Arrets; for (var k in lieuxLayers) if (lieuxLayers[k] === e.layer) p = true; if (p && map.getZoom() < 14) map.setZoom(14); });
         var overlaysTree = [
             {label: '<img src="legend/Limitecommunale_8.png" /> Limite de Yopougon', layer: layer_Limitecommunale_8},
             {label: '<img src="legend/Quartier_7.png" /> Quartier', layer: layer_Quartier_7},
+            {label: '<b>Lieux</b>', collapsed: true, selectAllCheckbox: true, children: [
             {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#d63c2e" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5v11M6.5 12h11" stroke-width="3.2"/></g></svg></span> Santé (hôpitaux, cliniques)', layer: lieuxLayers['sante']},
             {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#2f9d58" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 15.4l6.8-6.8a3.4 3.4 0 0 0-4.8-4.8L3.8 10.6a3.4 3.4 0 0 0 4.8 4.8zM7.2 9.2l4.6 4.6" transform="translate(2.4 2.4)"/></g></svg></span> Pharmacies', layer: lieuxLayers['pharmacie']},
             {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#2a7fc0" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7c2.8-1 5-1 7.5.8 2.5-1.8 4.7-1.8 7.5-.8v10.5c-2.8-1-5-1-7.5.8-2.5-1.8-4.7-1.8-7.5-.8zM12 7.8v10.5"/></g></svg></span> Écoles', layer: lieuxLayers['ecole']},
@@ -841,9 +863,13 @@
             {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e08a1e" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5h15l-1.8 8H6.3zM8.5 10.5 12 5.5l3.5 5"/></g></svg></span> Marchés', layer: lieuxLayers['marche']},
             {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#5f6b73" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 12 5l8 4.5zM6.5 10v6.5M10 10v6.5M14 10v6.5M17.5 10v6.5M4 18.5h16"/></g></svg></span> Banques', layer: lieuxLayers['banque']},
             {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#b5446e" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="5" width="11" height="12" rx="2.2"/><path d="M6.5 11h11M9 17v2M15 17v2"/></g></svg></span> Gares routières et taxis', layer: lieuxLayers['gare']},
-            {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0f8fb8" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5V19M8.5 10h7M6 13.5a6 6 0 0 0 12 0"/><circle cx="12" cy="6" r="1.6"/></g></svg></span> Bateaux-bus et débarcadères', layer: lieuxLayers['port']},
+            {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0f8fb8" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5V19M8.5 10h7M6 13.5a6 6 0 0 0 12 0"/><circle cx="12" cy="6" r="1.6"/></g></svg></span> Bateaux-bus et débarcadères', layer: lieuxLayers['port']}]},
+            {label: '<b>Transports</b>', collapsed: true, children: [
+            {label: 'Lignes de bus SOTRA (' + busNodes.length + ')', collapsed: true, selectAllCheckbox: true, children: busNodes},
+            {label: '<span class="arret-leg"></span> Arrêts de bus SOTRA', layer: layer_Arrets},
             {label: '<img src="legend/woro.png" /> Lignes de woro-woro (taxi communal)', layer: layer_Woro},
-            {label: '<img src="legend/gbaka.png" /> Lignes de gbaka', layer: layer_Gbaka},
+            {label: '<img src="legend/gbaka.png" /> Lignes de gbaka', layer: layer_Gbaka}]},
+            {label: '<b>Fond de carte</b>', collapsed: true, children: [
             {label: 'Réseau routier<br /><table><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Autoroute2.png" /></td><td> Autoroute</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voieprincipale6.png" /></td><td>Voie principale</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Rue9.png" /></td><td>Rue</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voiesecondaire10.png" /></td><td>Voie secondaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Voietertiaire13.png" /></td><td> Voie tertiaire</td></tr><tr><td style="text-align: center;"><img src="legend/Rseauroutier_6_Piste15.png" /></td><td>Piste</td></tr></table>', layer: layer_Rseauroutier_6},
             {label: '<img src="legend/Bati.png" /> Bâti (visible en zoomant)', layer: layer_Bati},
             {label: '<img src="legend/Rive_5.png" /> Rive', layer: layer_Rive_5},
@@ -851,7 +877,7 @@
             {label: '<img src="legend/Coursdeau_3.png" /> Cours d\'eau', layer: layer_Coursdeau_3},
             {label: '<img src="legend/Terreferme_2.png" /> Terre ferme', layer: layer_Terreferme_2},
             {label: '<img src="legend/10_communes_abidjan_1_Autrescommunes1.png" /> Communes d\'Abidjan', layer: layer_10_communes_abidjan_1},
-            {label: "Esri Gray (light)", layer: layer_EsriGraylight_0},]
+            {label: "Esri Gray (light)", layer: layer_EsriGraylight_0}]}]
         var lay = L.control.layers.tree(null, overlaysTree,{
             //namedToggle: true,
             //selectorBack: false,
@@ -862,6 +888,13 @@
             collapsed: true,
         });
         lay.addTo(map);
+        (function () {
+            var c = lay.getContainer(), f = L.DomUtil.create('a', 'lay-fermer', c.querySelector('.leaflet-control-layers-list') || c);
+            f.href = '#'; f.innerHTML = 'Fermer la liste';
+            var t0 = 0, ex = lay.expand; lay.expand = function () { if (!/expanded/.test(c.className)) t0 = Date.now(); return ex.apply(this, arguments); };
+            L.DomEvent.on(f, 'click', function (e) { L.DomEvent.stop(e); if (Date.now() - t0 > 500) lay.collapse(); });
+            c.querySelector('.leaflet-control-layers-list').insertBefore(f, c.querySelector('.leaflet-control-layers-list').firstChild);
+        })();
         setBounds();
         var i = 0;
         layer_10_communes_abidjan_1.eachLayer(function(layer) {
