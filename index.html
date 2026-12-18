@@ -820,11 +820,15 @@
         var layer_Gbaka = mkTransport('gbaka', '#0E6655', null);
         // Bus SOTRA : une couche par ligne, arrêts à part
         map.createPane('pane_ArretsLigne'); map.getPane('pane_ArretsLigne').style.zIndex = 408;
+        function busIcon(col) {
+            return L.divIcon({ className: 'lieu-ic', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -11], html: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="' + col + '" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="5" width="11" height="12" rx="2.2"/><path d="M6.5 11h11M9 17v2M15 17v2"/></g></svg>' });
+        }
         var BUSCOL = ['#1f5fa8','#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#b7950b','#1a8f3c','#a93266','#2874a6','#6e2c00','#117a65'];
         var busNodes = [];
         json_Bus.features.forEach(function (f, i) {
             var col = BUSCOL[i % BUSCOL.length];
-            var arr = (f.properties.s || []).map(function (a) { return L.circleMarker([a[1], a[0]], { pane: 'pane_ArretsLigne', radius: 5, color: col, weight: 2.5, fillColor: '#fff', fillOpacity: 1 }).bindPopup('<b>Arrêt de bus</b><br>' + a[2] + '<br><small>Ligne ' + f.properties.r + '</small>'); });
+            var bic = busIcon(col);
+            var arr = (f.properties.s || []).map(function (a) { return L.marker([a[1], a[0]], { pane: 'pane_ArretsLigne', icon: bic, riseOnHover: true }).bindPopup('<b>Arrêt de bus</b><br>' + a[2] + '<br><small>Ligne ' + f.properties.r + '</small>'); });
             var trace = L.geoJson(f, {
                 pane: 'pane_Transport',
                 style: { color: col, weight: 3.5, opacity: 0.9 },
@@ -840,7 +844,7 @@
         // une ligne cochée : la carte se cadre sur tout son trajet et ses arrêts
         map.on('overlayadd', function (e) { busNodes.forEach(function (n) { if (n.layer === e.layer) map.fitBounds(e.layer.getBounds(), { padding: [20, 20] }); }); });
         var layer_Arrets = L.geoJson(json_Arrets, {
-            pointToLayer: function (f, ll) { return L.circleMarker(ll, { pane: 'pane_Lieux', radius: 4.5, color: '#1f3b63', weight: 2, fillColor: '#fff', fillOpacity: 1 }); },
+            pointToLayer: function (f, ll) { return L.marker(ll, { pane: 'pane_Lieux', icon: busIcon('#1f3b63'), riseOnHover: true }); },
             onEachFeature: function (f, l) { l.bindPopup('<b>Arrêt de bus</b><br>' + f.properties.n + '<br><small>Lignes : ' + f.properties.l + '</small>'); }
         });
         // --- Lieux : écoles, santé, pharmacies... (visibles à partir du zoom 14) ---
@@ -873,7 +877,7 @@
             {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0f8fb8" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5V19M8.5 10h7M6 13.5a6 6 0 0 0 12 0"/><circle cx="12" cy="6" r="1.6"/></g></svg></span> Bateaux-bus et débarcadères', layer: lieuxLayers['port']}]},
             {label: '<b>Transports</b>', collapsed: true, children: [
             {label: 'Lignes de bus SOTRA (' + busNodes.length + ')', collapsed: true, selectAllCheckbox: true, children: busNodes},
-            {label: '<span class="arret-leg"></span> Arrêts de bus SOTRA', layer: layer_Arrets},
+            {label: '<span class="lieu-leg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#1f3b63" stroke="#fff" stroke-width="3.5"/><g transform="translate(12 12)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="5" width="11" height="12" rx="2.2"/><path d="M6.5 11h11M9 17v2M15 17v2"/></g></svg></span> Arrêts de bus SOTRA', layer: layer_Arrets},
             {label: '<img src="legend/woro.png" /> Lignes de woro-woro (taxi communal)', layer: layer_Woro},
             {label: '<img src="legend/gbaka.png" /> Lignes de gbaka', layer: layer_Gbaka}]},
             {label: '<b>Couches de base</b>', collapsed: true, children: [
