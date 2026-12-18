@@ -819,11 +819,13 @@
         var layer_Woro = mkTransport('woro', '#7D3C98', '8,5');
         var layer_Gbaka = mkTransport('gbaka', '#0E6655', null);
         // Bus SOTRA : une couche par ligne, arrêts à part
+        map.createPane('pane_ArretsLigne'); map.getPane('pane_ArretsLigne').style.zIndex = 408;
         var BUSCOL = ['#1f5fa8','#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#b7950b','#1a8f3c','#a93266','#2874a6','#6e2c00','#117a65'];
         var busNodes = [];
         json_Bus.features.forEach(function (f, i) {
             var col = BUSCOL[i % BUSCOL.length];
-            var lyr = L.geoJson(f, {
+            var arr = (f.properties.s || []).map(function (a) { return L.circleMarker([a[1], a[0]], { pane: 'pane_ArretsLigne', radius: 5, color: col, weight: 2.5, fillColor: '#fff', fillOpacity: 1 }).bindPopup('<b>Arrêt de bus</b><br>' + a[2] + '<br><small>Ligne ' + f.properties.r + '</small>'); });
+            var trace = L.geoJson(f, {
                 pane: 'pane_Transport',
                 style: { color: col, weight: 3.5, opacity: 0.9 },
                 onEachFeature: function (ft, l) {
@@ -832,8 +834,11 @@
                     l.on('mouseout', function () { l.setStyle({ weight: 3.5 }); });
                 }
             });
+            var lyr = L.featureGroup([trace].concat(arr));
             busNodes.push({ label: '<span class="bus-num" style="background:' + col + '">' + f.properties.r + '</span> ' + f.properties.n, layer: lyr });
         });
+        // une ligne cochée : la carte se cadre sur tout son trajet et ses arrêts
+        map.on('overlayadd', function (e) { busNodes.forEach(function (n) { if (n.layer === e.layer) map.fitBounds(e.layer.getBounds(), { padding: [20, 20] }); }); });
         var layer_Arrets = L.geoJson(json_Arrets, {
             pointToLayer: function (f, ll) { return L.circleMarker(ll, { pane: 'pane_Lieux', radius: 4.5, color: '#1f3b63', weight: 2, fillColor: '#fff', fillOpacity: 1 }); },
             onEachFeature: function (f, l) { l.bindPopup('<b>Arrêt de bus</b><br>' + f.properties.n + '<br><small>Lignes : ' + f.properties.l + '</small>'); }
@@ -886,9 +891,8 @@
         // en satellite, les aplats (terre ferme, lagune, communes, bâti) masqueraient l'image : on les retire, puis on les remet
         var APLATS = [layer_Terreferme_2, layer_Lagunebri_4, layer_10_communes_abidjan_1, layer_Bati], aplatsOff = [];
         map.on('baselayerchange', function (e) {
-            aplatsOff.forEach(function (l) { map.addLayer(l); }); aplatsOff = [];
-            var cache = e.layer === layer_Satellite ? APLATS : e.layer === layer_Sombre ? [layer_Terreferme_2, layer_10_communes_abidjan_1] : [];
-            aplatsOff = cache.filter(function (l) { return map.hasLayer(l); }); aplatsOff.forEach(function (l) { map.removeLayer(l); });
+            var cache = e.layer === layer_Satellite ? ['pane_Terreferme_2','pane_Lagunebri_4','pane_10_communes_abidjan_1','pane_Bati'] : e.layer === layer_Sombre ? ['pane_Terreferme_2','pane_10_communes_abidjan_1'] : [];
+            ['pane_Terreferme_2','pane_Lagunebri_4','pane_10_communes_abidjan_1','pane_Bati'].forEach(function (p) { map.getPane(p).style.display = cache.indexOf(p) < 0 ? '' : 'none'; });
         });
         var lay = L.control.layers.tree(baseTree, overlaysTree,{
             //namedToggle: true,
